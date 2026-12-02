@@ -60,6 +60,8 @@ int main(int argc, char *argv[]){
     double dt = Param.dt;
     double Lx = Param.Lx;
     double Ly = Param.Ly;
+    double dx = Lx / Nx;
+    double dy = Ly / Ny;
 
     if ((Lx == 0.0) or (Ly == 0.0)){
         cout << "| - Erreur de lecture du domaine !" << endl;
@@ -79,9 +81,11 @@ int main(int argc, char *argv[]){
 
     if (cas == 1){
         cout << "| - Solution choisie : solution stationnaire avec g et h nulle" << endl;
+        cout << "| - Cas stationnaire : comparaison avec une solution analytique " << endl;
     }
     if (cas == 2){
         cout << "| - Solution choisie : solution stationnaire avec g = h = sin(x)+cos(y)" << endl;
+        cout << "| - Cas stationnaire : comparaison avec une solution analytique " << endl;
     }
     if (cas == 3){
         cout << "| - Solution choisie : solution instationnaire périodique" << endl;
@@ -130,6 +134,24 @@ int main(int argc, char *argv[]){
         // Écriture tous les 10 pas de temps : colonnes t x y u
         if (iter % 10 == 0)
             save_solution(U0, t, iter, Param);
+
+        // Calcul de l'erreur dans le cas stationnaire
+        if ((cas == 1) or (cas == 2)){
+            
+            double error = 0.0;
+
+            for (int k = 0; k < Nx*Ny; k++) {
+                int j = k / Nx;
+                int i = k % Nx;
+                double x = (i+1) * dx;
+                double y = (j+1) * dy;
+
+                double err = abs(U0[k] - sol_u(x, y, Param));
+                if (err >= error){error = err;}
+            }
+
+            cout << "| - Erreur temporelle au temps " << t << " : " << error << endl;
+        }
     }
 
     cout << "| - Fin de la boucle en temps " << endl;
