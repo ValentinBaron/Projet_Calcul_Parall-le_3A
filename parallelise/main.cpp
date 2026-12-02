@@ -5,6 +5,7 @@
 #include "fonctions.h"
 #include "bicgstab.h"
 #include "prod_matvec.h"
+#include "charge.h"
 
 using namespace std;
 
@@ -44,11 +45,19 @@ void save_solution(double *U, double t, int iter, parametres Param)
 
 int main(int argc, char *argv[]){
 
+    int rank, nproc, iBeg, iEnd;
+
+    MPI_Init(&argc, &argv);
+    MPI_Comm_size(MPI_COMM_WORLD, &nproc);
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+
     // Récupération des paramètres
 
+    if (rank == -1){
     cout << " -- Début du programme -- " << endl;
     cout << "--------------------------" << endl;
-    
+    }
+
     parametres Param;
     lireParametres(Param);
 
@@ -63,6 +72,7 @@ int main(int argc, char *argv[]){
     double dx = Lx / Nx;
     double dy = Ly / Ny;
 
+    if (rank == -1){
     if ((Lx == 0.0) or (Ly == 0.0)){
         cout << "| - Erreur de lecture du domaine !" << endl;
         return 1;
@@ -90,10 +100,14 @@ int main(int argc, char *argv[]){
     if (cas == 3){
         cout << "| - Solution choisie : solution instationnaire périodique" << endl;
     }
+    }
 
+    // Distribution des cellules
+    charge_c(rank, Ny, nproc, &iBeg, &iEnd);
+    int N_loc = iEnd - iBeg + 1;
+    printf("Rank %d : iBeg=%d, iEnd=%d, N_loc=%d\n", rank, iBeg, iEnd, N_loc);
 
     // -------- Début de la résolution numérique ---------
-
 
     double *U = (double*)malloc(Nx * Ny * sizeof(double));
     double *U0 = (double*)malloc(Nx * Ny * sizeof(double));
@@ -107,8 +121,8 @@ int main(int argc, char *argv[]){
         B[k] = 0.0;
     }
 
-    cout << "| - Initialisation des variables réussies " << endl;
-    cout << "| - Début de la boucle en temps " << endl;
+    // cout << "| - Initialisation des variables réussies " << endl;
+    // cout << "| - Début de la boucle en temps " << endl;
 
     // Boucle en temps
     for (int iter = 1; iter <= nb_iter; iter++) {
@@ -150,15 +164,16 @@ int main(int argc, char *argv[]){
                 if (err >= error){error = err;}
             }
 
-            cout << "| - Erreur temporelle au temps " << t << " : " << error << endl;
+            //cout << "| - Erreur temporelle au temps " << t << " : " << error << endl;
         }
     }
 
-    cout << "| - Fin de la boucle en temps " << endl;
+    //cout << "| - Fin de la boucle en temps " << endl;
 
     free(U0);
     free(U);
     free(B);
-    
+    MPI_Finalize();
+
     return 0;
 }

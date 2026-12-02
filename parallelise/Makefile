@@ -1,8 +1,8 @@
-CXX = /usr/lib64/openmpi/bin/mpic++
+CXX = mpic++
 CXXFLAGS = -Wall
 
-exec: main.o bicgstab.o prod_matvec.o fonctions.o parametres.o
-	$(CXX) main.o bicgstab.o prod_matvec.o fonctions.o parametres.o -o exec
+exec: main.o bicgstab.o prod_matvec.o fonctions.o parametres.o charge.o 
+	$(CXX) main.o bicgstab.o prod_matvec.o fonctions.o parametres.o charge.o -o exec
 
 main.o: main.cpp bicgstab.h fonctions.h parametres.h
 	$(CXX) $(CXXFLAGS) -c main.cpp
@@ -18,6 +18,9 @@ fonctions.o: fonctions.cpp fonctions.h parametres.h
 
 parametres.o: parametres.cpp parametres.h
 	$(CXX) $(CXXFLAGS) -c parametres.cpp
+
+charge.o: charge.cpp charge.h
+	$(CXX) $(CXXFLAGS) -c charge.cpp
 
 clean:
 	rm -f *.o exec
