@@ -16,10 +16,10 @@
 
 ## Nombre de points
 # En x : Nx
-100
+500
 
 # En y : Ny
-100
+500
 
 ## Pas de temps dt
 0.05
