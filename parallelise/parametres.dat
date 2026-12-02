@@ -1,0 +1,39 @@
+## Variables du domaine
+# LX
+1.0
+
+# LY
+1.0
+
+## Coefficient de diffusion D
+1.0
+
+## Cas de la solution analytique :
+# 1 pour stationnaire avec g et h nulle
+# 2 pour stationnaire avec g = h = sin(x) + cos(y)
+# 3 pour instationnaire périodique
+1
+
+## Nombre de points
+# En x : Nx
+500
+
+# En y : Ny
+500
+
+## Pas de temps dt
+0.05
+
+## Temps final en secondes
+10.0
+
+## Fonction h et g !
+# 0 pour la fonction nulle
+# 1 pour la fonction qui renvoie 1
+# 2 pour sin(x) + cos(y)
+
+# h
+0
+
+# g
+0
