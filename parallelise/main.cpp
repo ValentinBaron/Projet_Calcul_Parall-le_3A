@@ -135,8 +135,8 @@ int main(int argc, char *argv[]){
         if (iter % 10 == 0)
             save_solution(U0, t, iter, Param);
 
-        // Calcul de l'erreur dans le cas stationnaire
-        if ((cas == 1) or (cas == 2)){
+        // Calcul de l'erreur dans le cas stationnaire et pour D = 1
+        if (((cas == 1) or (cas == 2)) and (abs(D-1.0) < 1e-04)){
             
             double error = 0.0;
 
@@ -150,7 +150,7 @@ int main(int argc, char *argv[]){
                 if (err >= error){error = err;}
             }
 
-            cout << "| - Erreur temporelle au temps " << t << " : " << error << endl;
+            cout << "| - Erreur au temps " << t << " : " << error << endl;
         }
     }
 
@@ -159,6 +159,8 @@ int main(int argc, char *argv[]){
     free(U0);
     free(U);
     free(B);
+
+    cout << "| - Fin du programme " << endl;
     
     return 0;
 }
